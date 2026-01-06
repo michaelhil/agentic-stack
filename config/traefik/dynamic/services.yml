@@ -1,0 +1,47 @@
+# =============================================================================
+# Traefik Dynamic Configuration - External Services
+# =============================================================================
+# Configure routing to services outside Docker (e.g., native llama.cpp)
+# =============================================================================
+
+http:
+  # ---------------------------------------------------------------------------
+  # Routers
+  # ---------------------------------------------------------------------------
+  routers:
+    # Route to native llama.cpp server
+    llm-server:
+      rule: "Host(`llm.localhost`) || PathPrefix(`/v1`)"
+      service: llm-server
+      entryPoints:
+        - web
+
+  # ---------------------------------------------------------------------------
+  # Services
+  # ---------------------------------------------------------------------------
+  services:
+    # Native llama.cpp server (runs outside Docker)
+    llm-server:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:8080"
+        healthCheck:
+          path: /health
+          interval: "30s"
+          timeout: "5s"
+
+# =============================================================================
+# TCP Services (for direct database access if needed)
+# =============================================================================
+# tcp:
+#   routers:
+#     neo4j-bolt:
+#       rule: "HostSNI(`*`)"
+#       service: neo4j-bolt
+#       entryPoints:
+#         - neo4j-bolt
+#   services:
+#     neo4j-bolt:
+#       loadBalancer:
+#         servers:
+#           - address: "neo4j:7687"

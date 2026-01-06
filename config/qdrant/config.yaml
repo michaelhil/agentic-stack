@@ -1,0 +1,70 @@
+# =============================================================================
+# Qdrant Vector Database Configuration
+# =============================================================================
+# Configuration for Qdrant vector similarity search engine
+# Used for RAG (Retrieval Augmented Generation) embeddings
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Service Configuration
+# -----------------------------------------------------------------------------
+service:
+  # Maximum request body size (10MB)
+  max_request_size_mb: 10
+
+  # Number of parallel workers for collection operations
+  # Set based on your CPU cores
+  max_workers: 4
+
+  # Enable CORS for web applications
+  enable_cors: true
+
+# -----------------------------------------------------------------------------
+# Storage Configuration
+# -----------------------------------------------------------------------------
+storage:
+  # Storage path (mapped to Docker volume)
+  storage_path: /qdrant/storage
+
+  # Snapshot storage path
+  snapshots_path: /qdrant/storage/snapshots
+
+  # On-disk payload storage (for large payloads)
+  on_disk_payload: false
+
+  # Performance tuning
+  performance:
+    # Number of segments to search in parallel
+    max_search_threads: 0  # 0 = auto (number of CPUs)
+
+    # Optimizer settings
+    max_optimization_threads: 1
+
+# -----------------------------------------------------------------------------
+# Collection Defaults
+# -----------------------------------------------------------------------------
+# These can be overridden per-collection via API
+collection:
+  # Default vector configuration
+  vectors:
+    # Common embedding dimensions:
+    # - 384:  all-MiniLM-L6-v2, bge-small-en
+    # - 768:  all-mpnet-base-v2, bge-base-en
+    # - 1024: bge-large-en
+    # - 1536: OpenAI text-embedding-ada-002
+    # - 3072: OpenAI text-embedding-3-large
+    size: 1024
+    distance: Cosine
+
+  # Replication factor (for distributed setups)
+  replication_factor: 1
+
+  # Write consistency (for distributed setups)
+  write_consistency_factor: 1
+
+# -----------------------------------------------------------------------------
+# Telemetry
+# -----------------------------------------------------------------------------
+telemetry:
+  # Disable anonymous usage tracking
+  disabled: true
